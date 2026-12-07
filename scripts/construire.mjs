@@ -318,7 +318,8 @@ const OFFRE = { debut: "2026-10-29T00:00:00+01:00", fin: "2026-12-07T00:00:00+01
 const OFFRE_FINIE = !!OFFRE.fin && Date.parse(OFFRE.fin) <= Date.now();
 const TARIFS = { single: [49, 99], pack: [129, 249], prog: [499, 990] }; // [offre de lancement, prix normal], en euros
 // Liens de paiement de secours aux prix normaux (utilisés après la fin de l'offre) : créés chez Stripe le 07/12 (accord de Loan).
-const LIENS_PRIX_NORMAUX = {};
+const LIENS_PRIX_NORMAUX = { // plink_1Uk44TEAanq7mbbHnoFg2Kae, plink_1Uk44vEAanq7mbbH53XW3n2T, plink_1Uk485EAanq7mbbHJY9qiiKL (07/12)
+  single: "https://buy.stripe.com/fZufZhfcRd6p2r9dUr4ko04", pack: "https://buy.stripe.com/bJe5kD5Ch8Q97Lt8A74ko05", prog: "https://buy.stripe.com/28E7sLggVfex3vddUr4ko06" };
 if (OFFRE.fin && Object.keys(LIENS_PRIX_NORMAUX).length < 3) {
   const msg = "liens de paiement de secours aux prix normaux (LIENS_PRIX_NORMAUX) pas encore renseignés : après la fin de l'offre, le secours ouvrirait les anciens liens (désactivés chez Stripe).";
   if (ESSAI) console.warn("Attention : " + msg); else throw new Error("Construction arrêtée : " + msg);
