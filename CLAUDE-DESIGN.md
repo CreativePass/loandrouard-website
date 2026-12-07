@@ -95,7 +95,7 @@ Prévoir les textes **en anglais et en français**.
 **Formules et prix** (décision de Loan du 29/10, noms du 30/10)
 - Technical Analysis / Progression Pack / The Way of Performance — en français : Analyse Technique / Pack Évolution / Suivi Performance.
 - Prix normaux : 99 €, 249 €, 990 € tous les 3 mois. Pendant une promotion, toujours 49 €, 129 €, 499 € tous les 3 mois
-  (prix normal barré ; −50 %, −48 %, −49 %). Offre de lancement en cours, sans date de fin.
+  (prix normal barré ; −50 %, −48 %, −49 %). Offre de lancement terminée le 07/12/2026 : aucune promo en cours, prix normaux seuls.
 - Boutons : Analyze My Videos / Get the Pack / Start My Coaching — en français : Analyser mes vidéos / Obtenir le Pack / Commencer mon Suivi.
 - Les prix sont gérés à un seul endroit par Claude Code : signaler tout prix écrit dans la nouvelle page.
 

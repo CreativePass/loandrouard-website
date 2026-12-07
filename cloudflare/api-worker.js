@@ -15,7 +15,9 @@
 // montants). Les prix de l'offre sont ceux de toutes les promos de Loan (CLAUDE.md, « Promotions »). Même calendrier que la page (OFFRE, scripts/construire.mjs) : pour terminer l'offre, y mettre
 // la date de fin dans les deux fichiers, puis republier le Worker et le site.
 // Prix normaux et coupons créés chez Stripe le 29/10 (coupons sans date limite ni code promo).
-const OFFRE = { debut: Date.parse("2026-10-29T00:00:00+01:00"), fin: Infinity };
+// FIN DE L'OFFRE (Loan, 07/12/2026) : depuis fin, prix normal seul, sans coupon ni mention de l'offre. Coupons gardés chez Stripe
+// pour les prochaines promos (mêmes prix, CLAUDE.md).
+const OFFRE = { debut: Date.parse("2026-10-29T00:00:00+01:00"), fin: Date.parse("2026-12-07T00:00:00+01:00") };
 const FORMULES = {
   single: { mode: "payment", coupon: "lancement-single",
     lancement: { prix: "price_1UGFgoEAanq7mbbHqvWu58xR", montant: 4900 }, normal: { prix: "price_1UVsqgEAanq7mbbHBMlz3mis", montant: 9900 } },
