@@ -77,7 +77,7 @@
     svh: sondes.svh && sondes.svh.offsetHeight, lvh: sondes.lvh && sondes.lvh.offsetHeight, dvh: sondes.dvh && sondes.dvh.offsetHeight,
     entete: ($(".ld-header") || {}).offsetHeight });
 
-  // Progression du projecteur : même formule que maj() dans Video Feedback (P plafonné à 0,8 ; Rp continue).
+  // Progression du projecteur : même formule que maj() dans la page Wushu Consultation (P plafonné à 0,8 ; Rp continue).
   const projecteur = () => {
     const sec = $("#hero"), sc = sec && sec.querySelector(".vfp-scene");
     if (!sc) return null;

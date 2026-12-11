@@ -19,7 +19,8 @@ const LARGEURS = process.env.VERIF_LARGEURS ? process.env.VERIF_LARGEURS.split("
 const HAUTEURS = [0, 0.15, 0.3, 0.5, 0.7, 1]; // fractions de la hauteur de page
 const TOUTES = [
   ["accueil", "/"],
-  ["video-feedback", "/Video%20Feedback.dc.html"],
+  // 10/12 : la page est servie sous son nouveau nom ; l'export (référence) garde l'ancien.
+  ["wushu-consultation", "/Wushu%20Consultation.dc.html", "/Video%20Feedback.dc.html"],
   ["cgv-en", "/CGV.dc.html"],
   ["cgv-fr", "/CGV.dc.html?lang=fr"],
   ["privacy-en", "/Privacy.dc.html"],
@@ -149,10 +150,12 @@ for (const largeur of LARGEURS) {
   fs.mkdirSync(dossier, { recursive: true });
   const ctx = await navigateur.newContext({ viewport: { width: largeur, height: largeur > 500 ? 900 : 844 },
     deviceScaleFactor: 1, reducedMotion: "no-preference", ignoreHTTPSErrors: !cdnJoignable || !!process.env.HTTPS_PROXY });
-  for (const [nom, chemin] of PAGES) {
+  for (const [nom, chemin, cheminRef = chemin] of PAGES) {
     const journal = [];
-    const pr = await ouvrir(ctx, REF + chemin);
-    const ps = await ouvrir(ctx, CIBLE + chemin, journal);
+    // Référence : ancien nom dans l'export, nouveau dans un dossier public/ (VERIF_REF) qui l'a déjà.
+    const cr = fs.existsSync(path.join(DOSSIER_REF, decodeURIComponent(cheminRef.split("?")[0]))) ? cheminRef : chemin;
+    const pr = await ouvrir(ctx, REF + cr);
+    const ps = await ouvrir(ctx, CIBLE + (CIBLE === REF ? cr : chemin), journal);
     for (const f of HAUTEURS) {
       const a = await capture(pr, f), b = await capture(ps, f);
       const etiquette = `${largeur}px ${nom} @${Math.round(f * 100)}%`;

@@ -21,6 +21,14 @@ Ce fichier n'est pas publié sur le site.
 > **Le dépôt GitHub du site est public** : n'y déposer ni le projet complet ni rien qui n'est pas encore publié
 > (pages Home et Press, photos presse HD, vidéo, notes provisoires).
 
+> **Nouveau nom de la page Video Feedback (décision de Loan du 10/12)** : **« Wushu Consultation »** en anglais,
+> **« Consultation Wushu »** en français (« Coaching » écarté : « ce n'est pas du coaching »). Sur le site, « Video Feedback »
+> a disparu partout (en-tête et menu, grand titre, onglet, CGV, Privacy, Legal) ; nouvelle adresse `Wushu Consultation.dc.html`,
+> l'ancienne redirige. Dans les nouvelles pages (Home, Press), écrire ce nom dans l'en-tête et le menu, et lier vers
+> `Wushu Consultation.dc.html`. Le fichier de l'export garde son nom (`Video Feedback.dc.html`, page figée) : ne pas le renommer
+> dans Claude Design. Sur téléphone, le grand titre de la page affiche « Consultation » seul quand le nom entier toucherait la
+> photo de Loan ; le menu garde le nom entier.
+
 ---
 
 ## 0. La nouvelle partie : Home, puis Press / Contact (choix de Loan du 15/11)
@@ -33,14 +41,14 @@ Ce fichier n'est pas publié sur le site.
     allégée et une image fixe de remplacement) et QR code de contact ;
   - Press : photos HD à télécharger (`assets/photos/press-hd/`, `zip-photos.js`) et notes provisoires à régler (`notesProvisoires`).
 - The Journey : aucun fichier connu. Dire si c'est une page à part ou une partie de Home.
-- Une fois publiée, Home deviendra la page d'accueil (`/`) à la place de Video Feedback, qui gardera sa propre adresse.
-  loandrouard.fr, qui mène aujourd'hui à la version française de Video Feedback, sera à revoir à ce moment-là.
+- Une fois publiée, Home deviendra la page d'accueil (`/`) à la place de Wushu Consultation (ex-Video Feedback), qui gardera sa
+  propre adresse. loandrouard.fr, qui mène aujourd'hui à sa version française, sera à revoir à ce moment-là.
 - Adresse de contact à afficher : `contact@loandrouard.com`.
 
 ### 0 bis. Les univers du site (consigne de Loan du 15/11)
-- Home combine un peu de Video Feedback, de The Journey et de Press. Trois styles différents, mais polices et couleurs
+- Home combine un peu de Wushu Consultation (ex-Video Feedback), de The Journey et de Press. Trois styles différents, mais polices et couleurs
   principales identiques partout (cohérence).
-- Video Feedback : technique, architecte, « dessin », maquette — **unique à Video Feedback**.
+- Wushu Consultation (ex-Video Feedback) : technique, architecte, « dessin », maquette — **unique à cette page**.
 - The Journey : beaucoup plus imagé, cinématique, romancé. Press / Contact : à définir avec Loan.
 
 ### 0 ter. Relevé dans le projet (15/11)
@@ -52,7 +60,7 @@ Ce fichier n'est pas publié sur le site.
 - Le site en ligne est **l'export de Claude Design**, recopié tel quel (pages `*.dc.html`, dossiers `_ds/` et `assets/`, scripts).
   Claude Code applique ensuite une liste de corrections sur la copie (contenu, mobile, version française, performance).
   Ces corrections cherchent des **passages exacts** du fichier exporté.
-- Donc : **ne pas modifier** dans Claude Design les pages déjà publiées (Video Feedback, CGV, Privacy, Legal, Sponsors) :
+- Donc : **ne pas modifier** dans Claude Design les pages déjà publiées (Video Feedback, devenue Wushu Consultation, CGV, Privacy, Legal, Sponsors) :
   leur version dans Claude Design est en retard sur le site en ligne, et toute modification casse les corrections.
   Home et Press, jamais publiées, peuvent être modifiées librement. Une page vraiment nouvelle : un nouveau fichier.
 - Ne pas renommer le dossier `_ds/loan-drouard-design-system-06a79c98-aed9-4ca8-8b81-69bb72fcc98a`.
@@ -79,8 +87,8 @@ Ce fichier n'est pas publié sur le site.
 
 **En-tête**
 - Ordinateur (plus de 1 040 px) : nom 21–26 px, liens 13,5–17 px, langues 14–17 px (proportionnels à la largeur).
-  Tout en haut de la page, liens visibles ; ils s'effacent en fondu dès qu'on descend (sur Video Feedback).
-- Mobile : langues EN / FR / 中文 sur la même ligne que le nom ; menu « hamburger » (Home, Video Feedback, The Journey,
+  Tout en haut de la page, liens visibles ; ils s'effacent en fondu dès qu'on descend (sur Wushu Consultation).
+- Mobile : langues EN / FR / 中文 sur la même ligne que le nom ; menu « hamburger » (Home, Wushu Consultation, The Journey,
   Press / Contact) sous les langues.
 - Sa hauteur réelle varie selon l'écran : ne pas compter sur `--hauteur-header: 68px`.
 - Home, The Journey et Press / Contact portent un petit ruban doré en biais « Coming soon » / « Bientôt » :

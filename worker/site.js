@@ -2,10 +2,16 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // https://loandrouard.com/ → index.html (copie de Video Feedback), sans redirection.
+    // https://loandrouard.com/ → index.html (copie de la page Wushu Consultation), sans redirection.
     if (url.pathname === "/") {
       url.pathname = "/index.html";
       return env.ASSETS.fetch(new Request(url, request));
+    }
+    // Ancienne adresse de la page (nom changé le 10/12 à la demande de Loan) : redirection définitive vers la nouvelle,
+    // ?lang=fr, ?session_id=… et #ancre compris (le navigateur garde l'ancre).
+    if (url.pathname === "/Video%20Feedback.dc.html" || url.pathname === "/Video Feedback.dc.html") {
+      url.pathname = "/Wushu%20Consultation.dc.html";
+      return Response.redirect(url.href, 301);
     }
     // Lien de l'e-mail de confirmation : /acces/<jeton> → la page avec la carte payée débloquée
     // (?session_id=…, déjà géré par la page). Jeton inconnu ou API indisponible → section des formules.

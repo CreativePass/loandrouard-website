@@ -1,4 +1,4 @@
-// Version française de Video Feedback (adresse ?lang=fr ou bouton FR de l'en-tête), validée par Loan le 19/10.
+// Version française de la page Wushu Consultation, ex-Video Feedback (adresse ?lang=fr ou bouton FR de l'en-tête), validée par Loan le 19/10.
 // Appliquée par scripts/construire.mjs sur la COPIE public/, après toutes les autres corrections (jamais sur l'export).
 // La version anglaise ne change pas : chaque texte anglais reste tel quel dans un bloc <sc-if value="{{ en }}">, le
 // français est posé à côté dans <sc-if value="{{ fr }}"> (même principe que les pages légales, aucun élément ajouté).
@@ -14,6 +14,15 @@ import crypto from "node:crypto";
 const VF = ["Video Feedback.dc.html"];
 const LEGALES = ["CGV.dc.html", "Privacy.dc.html", "Legal.dc.html"];
 const PAGES_PUBLIEES = [...VF, ...LEGALES];
+// Nom de la page (10/12, Loan) : « Video Feedback » disparaît du site, remplacé par « Wushu Consultation » en anglais et
+// « Consultation Wushu » en français (« Coaching » écarté par Loan : « ce n'est pas du coaching »). Adresse de la page :
+// PAGE_VF (l'export garde son nom de fichier, Video Feedback.dc.html ; l'ancienne adresse redirige, worker/site.js).
+export const NOM = { en: "Wushu Consultation", fr: "Consultation Wushu" };
+export const PAGE_VF = "Wushu Consultation.dc.html";
+// Grand titre du projecteur (scripts/construire.mjs, TITRE_NOM) : deux lignes ; sur téléphone, si le nom entier touche
+// Loan, « Consultation » seul (demande de Loan du 10/12) : span.vfp-nom-c, affiché à la place de span.vfp-nom-l.
+export const TITRE_NOM = (l1, l2) => `<span class="vfp-essai" data-p="A">${l1}</span> <span class="vfp-mot-i vfp-mot-f"><span class="vfp-essai" data-p="A">${l2}</span></span>`;
+export const TITRE_NOM_EN = TITRE_NOM('<span class="vfp-nom-l">Wushu</span><span class="vfp-nom-c">Consultation</span>', "Consultation");
 const SI = (en, fr) => `<sc-if value="{{ en }}" hint-placeholder-val="{{ true }}">${en}</sc-if><sc-if value="{{ fr }}" hint-placeholder-val="{{ false }}">${fr}</sc-if>`;
 const NB = "&nbsp;"; // espace insécable (avant « : », dans « », entre un nombre et son unité)
 // Groupe de mots gardé sur une même ligne (pas de mot seul en fin de puce sur les cartes).
@@ -71,6 +80,7 @@ const ENTETE = [
 ];
 const TEXTES = [
   ...ENTETE,
+  [NOM.en, NOM.fr, 1], // lien de l'en-tête, 10/12 (avant : « Video Feedback », même nom dans les deux langues)
   // Projecteur.
   ["For everyone", "Pour tous", 1],
   ["From beginner", "De débutant", 1],
@@ -108,6 +118,7 @@ const TEXTES = [
   ["0.5", "0,5", 1],
   ["STUDY NO. 93", "ÉTUDE N° 93", 1],
   ["SCALE 1 : 12", "ÉCHELLE 1 : 12", 1],
+  [`Loan DROUARD — ${NOM.en.toLowerCase()}`, `Loan DROUARD — ${NOM.fr.toLowerCase()}`, 1], // 10/12 (avant : « video feedback »)
   ["SHEET 1 / 1", "FEUILLE 1 / 1", 1],
   ["GAZE — THE INTENTION", "REGARD — L’INTENTION", 1],
   ["ahead of the blade, not at it", "au-delà de la lame, sans la fixer", 1],
@@ -325,9 +336,12 @@ const SCRIPT = [
   { quoi: "bouton de langue de l'en-tête", n: 1,
     avant: '<x-import component-from-global-scope="LoanDrouardDesignSystem_06a79c.SelecteurLangue" ton="sombre" langue="en" hint-size="150px,20px">',
     apres: '<x-import component-from-global-scope="LoanDrouardDesignSystem_06a79c.SelecteurLangue" ton="sombre" langue="{{ langue }}" onChange="{{ changerLangue }}" hint-size="150px,20px">' },
-  { quoi: "lien Video Feedback de l'en-tête dans la langue de la page", n: 1,
-    avant: '<a class="ld-balaie" href="Video Feedback.dc.html" style="color:inherit;text-decoration:none;border:0">',
-    apres: '<a class="ld-balaie" href="Video Feedback.dc.html{{ suffixeLangue }}" style="color:inherit;text-decoration:none;border:0">' },
+  { quoi: `lien ${NOM.en} de l'en-tête dans la langue de la page`, n: 1,
+    avant: `<a class="ld-balaie" href="${PAGE_VF}" style="color:inherit;text-decoration:none;border:0">`,
+    apres: `<a class="ld-balaie" href="${PAGE_VF}{{ suffixeLangue }}" style="color:inherit;text-decoration:none;border:0">` },
+  // 10/12 : grand titre du projecteur, « Consultation » puis « Wushu » ; « Consultation » seul s'il est trop grand (TITRE_NOM).
+  { quoi: `grand titre « ${NOM.fr} »`, n: 1, avant: TITRE_NOM_EN,
+    apres: TITRE_NOM(SI('<span class="vfp-nom-l">Wushu</span><span class="vfp-nom-c">Consultation</span>', "Consultation"), SI("Consultation", "Wushu")) },
 ];
 
 // Pied de page commun (Sponsors.dc.html) : langue de la page hôte (attribut lang de <html>, ou ?lang= avant qu'il soit posé).
@@ -383,13 +397,14 @@ const CHARGEMENT = [
     avant: "chargement.js?v=", apres: "chargement.js?v=" + V_CHARGEMENT })),
 ];
 
-// Pages légales : en-tête comme sur Video Feedback (Home, The Journey, Press restent grisés) et lien Video Feedback dans la
-// langue choisie. Ces pages changent de langue sans recharger : les blocs sc-if suivent.
+// Pages légales : en-tête comme sur la page Wushu Consultation (Home, The Journey, Press restent grisés) et lien vers cette
+// page dans la langue choisie. Ces pages changent de langue sans recharger : les blocs sc-if suivent.
 const LIENS_LEGALES = LEGALES.flatMap((f) => [
   ...ENTETE.map(([en, t, n]) => ({ quoi: `en-tête : ${en}`, fichiers: [f], n, avant: `>${en}<`, apres: `>${SI(en, t)}<` })),
-  { quoi: "lien Video Feedback dans la langue de la page", fichiers: [f], n: 1,
-    avant: '<a class="ld-balaie" href="Video Feedback.dc.html" style="color:inherit;opacity:.64;text-decoration:none;border:0">',
-    apres: '<a class="ld-balaie" href="Video Feedback.dc.html{{ suffixeLangue }}" style="color:inherit;opacity:.64;text-decoration:none;border:0">' },
+  { quoi: `en-tête : ${NOM.en}`, fichiers: [f], n: 1, avant: `>${NOM.en}</a>`, apres: `>${SI(NOM.en, NOM.fr)}</a>` }, // 10/12
+  { quoi: `lien ${NOM.en} dans la langue de la page`, fichiers: [f], n: 1,
+    avant: `<a class="ld-balaie" href="${PAGE_VF}" style="color:inherit;opacity:.64;text-decoration:none;border:0">`,
+    apres: `<a class="ld-balaie" href="${PAGE_VF}{{ suffixeLangue }}" style="color:inherit;opacity:.64;text-decoration:none;border:0">` },
   { quoi: "suffixe de langue des liens", fichiers: [f], n: 1,
     avant: '      versEn: () => this.changerLangue("en"),\n',
     apres: '      versEn: () => this.changerLangue("en"),\n      suffixeLangue: l === "fr" ? "?lang=fr" : "", /* Version française (scripts/traduction-fr.mjs). */\n' },

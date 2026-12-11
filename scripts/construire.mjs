@@ -6,7 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { OPTIMISATIONS, FICHIERS } from "./optimisations.mjs";
 import { SAFARI, SAFARI_IDS, SAFARI_TOUTES, VARIANTES_ESSAI, fichiersSafari, controleTextures } from "./safari.mjs";
-import { TRADUCTION, BOUTONS, TITRES_ETUDE, texteJS, PHRASE_EN, ETUDE_EN } from "./traduction-fr.mjs";
+import { TRADUCTION, BOUTONS, TITRES_ETUDE, texteJS, PHRASE_EN, ETUDE_EN, NOM, PAGE_VF, TITRE_NOM, TITRE_NOM_EN } from "./traduction-fr.mjs";
 
 const RACINE = path.resolve(import.meta.dirname, "..");
 const PUBLIC = path.join(RACINE, "public");
@@ -464,7 +464,7 @@ const SOMMAIRE_INIT_APRES = '    window.addEventListener("scroll", surS, { passi
 // Titre de l'onglet (aucun dans l'export : le navigateur affichait l'adresse). Pages légales : dans la langue de la page
 // (?lang=fr à l'ouverture, puis sélecteur EN / FR, qui change l'attribut lang de <html> sans recharger).
 const TITRES = {
-  "Video Feedback.dc.html": ["Video Feedback | LOAN DROUARD"],
+  "Video Feedback.dc.html": [`${NOM.en} | LOAN DROUARD`, `${NOM.fr} | LOAN DROUARD`], // 10/12 (avant : « Video Feedback », anglais seul)
   "CGV.dc.html": ["Terms of Sale | LOAN DROUARD", "Conditions générales de vente | LOAN DROUARD"],
   "Privacy.dc.html": ["Privacy Policy | LOAN DROUARD", "Politique de confidentialité | LOAN DROUARD"],
   "Legal.dc.html": ["Legal Notice | LOAN DROUARD", "Mentions légales | LOAN DROUARD"],
@@ -1742,6 +1742,88 @@ const APERCU_ESSAI = [
       '    else { let ap = null; try { ap = new URLSearchParams(location.search).get("apercu"); } catch (e) {} if (FORMULES[ap]) { this.setState({ paye: ap, choix: ap, numero: "33600000000" }); this.ouvrirGuide(); setTimeout(() => this.allerFormules(), 300); } }\n' },
 ];
 
+// --- Nouveau nom (10/12, demande de Loan) : « Video Feedback » disparaît du site ---------------------------------------
+// « Wushu Consultation » en anglais, « Consultation Wushu » en français (NOM, scripts/traduction-fr.mjs, qui pose aussi le
+// français de l'en-tête, du grand titre et du dessin de l'étude). Partout : en-tête et menu hamburger (nom entier), grand
+// titre du projecteur, onglet (TITRES), pages légales, dessin de l'étude, commentaires de la page, adresse de la page (PAGE_VF :
+// la copie public/ est renommée plus bas ; l'ancienne adresse redirige, worker/site.js). CGV : nouvelle version datée du 10/12.
+// Contrôle en fin de construction : plus aucun « Video Feedback » dans public/.
+const ANCIEN = "Video Feedback";
+const NOM_10_12 = [
+  // [fichiers, avant, après, occurrences]
+  [VF, `<a class="ld-balaie" href="${ANCIEN}.dc.html" style="color:inherit;text-decoration:none;border:0">${ANCIEN}</a>`,
+    `<a class="ld-balaie" href="${PAGE_VF}" style="color:inherit;text-decoration:none;border:0">${NOM.en}</a>`],
+  [LEGALES, `<a class="ld-balaie" href="${ANCIEN}.dc.html" style="color:inherit;opacity:.64;text-decoration:none;border:0">${ANCIEN}</a>`,
+    `<a class="ld-balaie" href="${PAGE_VF}" style="color:inherit;opacity:.64;text-decoration:none;border:0">${NOM.en}</a>`],
+  [VF, TITRE_NOM("Video", "Feedback"), TITRE_NOM_EN],
+  [VF, `>Loan DROUARD — ${ANCIEN.toLowerCase()}<`, `>Loan DROUARD — ${NOM.en.toLowerCase()}<`],
+  [VF, "/* — Projecteur : noir ; « Video », puis « Feedback », puis", "/* — Projecteur : noir ; « Wushu », puis « Consultation », puis"],
+  [VF, "/* TEST — Feedback sous Video, décalé ;", "/* TEST — Consultation sous Wushu, décalé ;"],
+  [VF, "/* « Video / Feedback » en gros en haut à gauche,", "/* « Wushu / Consultation » en gros en haut à gauche,"],
+  // CGV, anglais.
+  [["CGV.dc.html"], `style="margin-bottom:16px">${ANCIEN}</div>\n<h1 class="lg-h1">Terms of Sale</h1>`, `style="margin-bottom:16px">${NOM.en}</div>\n<h1 class="lg-h1">Terms of Sale</h1>`],
+  [["CGV.dc.html"], `These terms apply to every ${ANCIEN} purchase`, `These terms apply to every ${NOM.en} purchase`],
+  [["CGV.dc.html"], `every purchase of a ${ANCIEN} package`, `every purchase of a ${NOM.en} package`],
+  [["CGV.dc.html"], `<p>${ANCIEN} is a remote analysis`, `<p>${NOM.en} is a remote analysis`],
+  [["CGV.dc.html"], `<a href="${ANCIEN}.dc.html#formules">${ANCIEN} page</a>`, `<a href="${PAGE_VF}#formules">${NOM.en} page</a>`],
+  [["CGV.dc.html"], `Choose a package on the ${ANCIEN} page`, `Choose a package on the ${NOM.en} page`],
+  [["CGV.dc.html"], `shown on the ${ANCIEN} page:`, `shown on the ${NOM.en} page:`],
+  [["CGV.dc.html"], "<span>Version of 2 November 2026</span>", "<span>Version of 10 December 2026</span>"],
+  // CGV, français.
+  [["CGV.dc.html"], `style="margin-bottom:16px">${ANCIEN}</div>\n<h1 class="lg-h1">Conditions générales de vente</h1>`, `style="margin-bottom:16px">${NOM.fr}</div>\n<h1 class="lg-h1">Conditions générales de vente</h1>`],
+  [["CGV.dc.html"], `à tout achat ${ANCIEN} sur`, `à tout achat ${NOM.fr} sur`],
+  [["CGV.dc.html"], `d’une formule ${ANCIEN} sur`, `d’une formule ${NOM.fr} sur`],
+  [["CGV.dc.html"], `<p>${ANCIEN} est une analyse`, `<p>La ${NOM.fr} est une analyse`],
+  [["CGV.dc.html"], `<a href="${ANCIEN}.dc.html#formules">page ${ANCIEN}</a>`, `<a href="${PAGE_VF}?lang=fr#formules">page ${NOM.fr}</a>`],
+  [["CGV.dc.html"], `sur la page ${ANCIEN} et payez`, `sur la page ${NOM.fr} et payez`],
+  [["CGV.dc.html"], `affichée sur la page ${ANCIEN} :`, `affichée sur la page ${NOM.fr} :`],
+  [["CGV.dc.html"], "<span>Version du 2 novembre 2026</span>", "<span>Version du 10 décembre 2026</span>"],
+  // Confidentialité et mentions légales.
+  [["Privacy.dc.html"], `or buy a ${ANCIEN} package,`, `or buy a ${NOM.en} package,`],
+  [["Privacy.dc.html"], `achetez une formule ${ANCIEN},`, `achetez une formule ${NOM.fr},`],
+  [["Legal.dc.html"], `Conditions for ${ANCIEN} purchases:`, `Conditions for ${NOM.en} purchases:`],
+  [["Legal.dc.html"], `Conditions d’achat ${ANCIEN} :`, `Conditions d’achat ${NOM.fr} :`],
+];
+// Grand titre sur téléphone (10/12, Loan : « sur téléphone marque juste Consultation si c'est trop grand ») : ecarter() mesure
+// d'abord le nom entier ; si une ligne du titre touche la silhouette de Loan, le titre passe à « Consultation » seul
+// (attribut data-court, span.vfp-nom-c de TITRE_NOM), remesuré, et ne dépasse jamais du bord droit de l'écran. Remesuré à
+// chaque appel d'ecarter() (chargement de la photo, redimensionnement, polices). Ordinateur : nom entier, comme avant.
+const NOM_COURT_CSS = `/* Correction du 10/12 (scripts/construire.mjs) : sur téléphone, « Consultation » seul si le nom entier touche Loan. */
+.vfp-nom-c { display: none; }
+.vfp-titre[data-court] .vfp-nom-c { display: inline; }
+.vfp-titre[data-court] .vfp-nom-l, .vfp-titre[data-court] .vfp-mot-f { display: none; }
+`;
+const NOM_COURT_AVANT = "    function ecarter() {\n      if (!A || !G) return;\n      const { W, fw, fh, Zm, Se } = G,";
+const NOM_COURT_APRES = `    /* Correction du 10/12 (scripts/construire.mjs) : sur téléphone, « Consultation » seul si le nom entier touche Loan. */
+    function ecarter() {
+      const h = sec.querySelector(".vfp-titre");
+      if (!h || !A || !G) return ecarterNom();
+      if (h.hasAttribute("data-court")) h.removeAttribute("data-court");
+      ecarterNom();
+      if (G.mob && nomTouche(h)) { h.setAttribute("data-court", ""); ecarterNom(); }
+      if (G.mob) nomDansEcran(h);
+    }
+    /* Une ligne du titre (texte seul, à sa réduction) sur la silhouette de Loan, à sa pose figée ? */
+    function nomTouche(h) {
+      const { fw, fh, Zm, Se } = G, bw = fw * Zm, bh = fh * Zm, bx = Se.x - IM.qx * bw, by = Se.y - IM.qy * bh, cw = bw / 44, ch = bh / 66;
+      const sr = scene.getBoundingClientRect(), rg = document.createRange();
+      return [...h.querySelectorAll(".vfp-mot--video .vfp-essai")].some((e) => {
+        rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); if (!r.width) return false;
+        const x0 = r.left - sr.left, x1 = r.right - sr.left, y0 = r.top - sr.top, y1 = r.bottom - sr.top;
+        for (let n = 0; n < A.length; n += 2) { const cx = bx + A[n] * cw, cy = by + A[n + 1] * ch; if (cx + cw > x0 && cx < x1 && cy + ch > y0 && cy < y1) return true; }
+        return false; });
+    }
+    /* Le titre ne dépasse pas du bord droit (même marge qu'à gauche) : réduit depuis son coin, comme ecarter(). */
+    function nomDansEcran(h) {
+      const el = h.querySelector(".vfp-mot--video"); if (!el || el.__k === undefined) return;
+      const sr = scene.getBoundingClientRect(), rg = document.createRange(), L = el.getBoundingClientRect().left - sr.left, D = sr.width - Math.max(24, 0.06 * sr.width);
+      let R = L; el.querySelectorAll(".vfp-essai").forEach((e) => { rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); if (r.width) R = Math.max(R, r.right - sr.left); });
+      if (R > D && R > L) { const k = el.__k * (D - L) / (R - L); el.style.scale = k.toFixed(3); el.__k = k; el.__v = ""; }
+    }
+    function ecarterNom() {
+      if (!A || !G) return;
+      const { W, fw, fh, Zm, Se } = G,`;
+
 const CORRECTIONS = [
   {
     quoi: "Crédits photo des mentions légales (01/10)",
@@ -2176,6 +2258,10 @@ const CORRECTIONS = [
     avant: '<p class="vfa-p">Barely a second in real time. Slowed to a quarter, it is read frame by frame, point by point.</p>', apres: `<p class="vfa-p">${ETUDE_EN.texte}</p>` },
   { quoi: "Styles des 03 et 04/11 : phrase du projecteur, surtitre de l'étude, étude sur mobile", fichiers: VF, n: 1,
     avant: SOMMAIRE_STYLE_FIN, apres: VF_CSS_0411 + SOMMAIRE_STYLE_FIN },
+  // Nouveau nom (10/12) : en dernier, après les corrections qui écrivaient encore « Video Feedback » (offre de lancement des CGV).
+  ...NOM_10_12.map(([fichiers, avant, apres, n = 1]) => ({ quoi: `Nom « ${NOM.en} » : ${apres.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 60)} (10/12)`, fichiers, n, avant, apres })),
+  { quoi: "Grand titre : « Consultation » seul sur téléphone si trop grand, styles (10/12)", fichiers: VF, n: 1, avant: SOMMAIRE_STYLE_FIN, apres: NOM_COURT_CSS + SOMMAIRE_STYLE_FIN },
+  { quoi: "Grand titre : « Consultation » seul sur téléphone si trop grand, script (10/12)", fichiers: VF, n: 1, avant: NOM_COURT_AVANT, apres: NOM_COURT_APRES },
 ];
 
 // --- Cache HTTP (§ 3) : fichier lu par Cloudflare, jamais servi --------------
@@ -2205,6 +2291,9 @@ const HEADERS = `# Généré par scripts/construire.mjs — ne pas modifier à l
 const erreurs = [];
 const avert = [];
 const rel = (p) => path.relative(RACINE, p).split(path.sep).join("/");
+// Nom d'une page de l'export dans public/ (10/12 : Video Feedback.dc.html y devient PAGE_VF).
+const SERVI = { "Video Feedback.dc.html": PAGE_VF };
+const servi = (f) => SERVI[f] || f;
 
 function copier(src, dst) {
   const st = fs.statSync(src);
@@ -2318,15 +2407,18 @@ for (const f of FICHIERS) {
   console.log(`Optimisation « ${f.quoi} » : ${f.vers}`);
 }
 
-// index.html = copie octet pour octet de Video Feedback corrigée : https://loandrouard.com/ affiche la même page.
-fs.copyFileSync(path.join(PUBLIC, "Video Feedback.dc.html"), path.join(PUBLIC, "index.html"));
+// Adresse de la page (10/12) : la copie corrigée de Video Feedback.dc.html est servie sous son nouveau nom, PAGE_VF
+// (« Wushu Consultation.dc.html ») ; l'ancienne adresse redirige vers la nouvelle (worker/site.js).
+for (const [de, vers] of Object.entries(SERVI)) fs.renameSync(path.join(PUBLIC, de), path.join(PUBLIC, vers));
+// index.html = copie octet pour octet de cette page : https://loandrouard.com/ affiche la même page.
+fs.copyFileSync(path.join(PUBLIC, PAGE_VF), path.join(PUBLIC, "index.html"));
 
 // Diagnostic TEMPORAIRE de l'adresse de test (optimise/diag.js) : inséré juste après l'écran de chargement.
 if (ESSAI) {
   const diag = fs.readFileSync(path.join(RACINE, "optimise/diag.js"));
   const v = crypto.createHash("sha256").update(diag).digest("hex").slice(0, 8);
   fs.writeFileSync(path.join(PUBLIC, "diag.js"), diag);
-  for (const f of ["index.html", "Video Feedback.dc.html", ...Object.keys(VARIANTES_ESSAI)]) {
+  for (const f of ["index.html", PAGE_VF, ...Object.keys(VARIANTES_ESSAI)]) {
     const p = path.join(PUBLIC, f), t = fs.readFileSync(p, "utf8"), m = t.match(/<script src="chargement\.js\?v=[^"]*"><\/script>\n/);
     if (!m) { erreurs.push(`Essai : écran de chargement introuvable dans ${f}`); continue; }
     fs.writeFileSync(p, t.replace(m[0], m[0] + `<script src="diag.js?v=${v}"></script>\n`));
@@ -2353,6 +2445,8 @@ for (const f of textes) {
   if (/(Home|Press)\.dc\.html/.test(t)) erreurs.push(`${nom} mentionne Home.dc.html ou Press.dc.html`);
   if (/press-hd|image-slot\.js|zip-photos\.js|uploads\//.test(t) && !nom.endsWith("support.js"))
     avert.push(`${nom} référence un fichier non publié (press-hd, image-slot, zip-photos ou uploads)`);
+  // Nouveau nom (10/12) : « Video Feedback » ne doit plus apparaître nulle part sur le site (texte, adresse, commentaire).
+  if (/video(\s|%20|-|_)?feedback/i.test(t) || nom === "Video Feedback.dc.html") erreurs.push(`${nom} contient encore l'ancien nom « Video Feedback »`);
   if (/\.html$/.test(f)) {
     if (t.includes("loandrouard@gmail.com")) erreurs.push(`${nom} contient l'adresse provisoire loandrouard@gmail.com`);
     if (t.includes("À COMPLÉTER")) erreurs.push(`${nom} contient encore « À COMPLÉTER »`);
@@ -2368,7 +2462,7 @@ for (const f of textes) {
 const solde = (t) => ["div", "sc-if", "article", "section"].map((b) =>
   (t.match(new RegExp("<" + b + "\\b", "g")) || []).length - t.split("</" + b + ">").length + 1).join(",");
 for (const f of new Set([...CORRECTIONS, ...OPTIMISATIONS, ...SAFARI, ...TRADUCTION].flatMap((c) => c.fichiers))) {
-  const avantC = solde(fs.readFileSync(path.join(RACINE, f), "utf8")), apresC = solde(fs.readFileSync(path.join(PUBLIC, f), "utf8"));
+  const avantC = solde(fs.readFileSync(path.join(RACINE, f), "utf8")), apresC = solde(fs.readFileSync(path.join(PUBLIC, servi(f)), "utf8"));
   if (avantC !== apresC) erreurs.push(`${f} : les corrections déséquilibrent les balises (${avantC} → ${apresC})`);
 }
 if (ESSAI) for (const f of Object.keys(VARIANTES_ESSAI)) {
@@ -2379,7 +2473,7 @@ if (ESSAI) for (const f of Object.keys(VARIANTES_ESSAI)) {
 // Le script de chaque page doit rester du JavaScript valide : une correction d'ajout (cartes, hautVisible…) appliquée sur un
 // export qui contient déjà ce code sous une autre forme redéclarerait ses constantes, et le moteur n'afficherait plus que le
 // gabarit (projecteur, étude, cartes et paiement inertes). Compilation seule, comme le moteur (new Function), sans exécution.
-for (const f of [...PAGES, "index.html", ...(ESSAI ? Object.keys(VARIANTES_ESSAI) : [])]) {
+for (const f of [...PAGES.map(servi), "index.html", ...(ESSAI ? Object.keys(VARIANTES_ESSAI) : [])]) {
   const t = fs.readFileSync(path.join(PUBLIC, f), "utf8"), blocs = [...t.matchAll(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/g)];
   if (blocs.length !== (t.match(/<script type="text\/x-dc"/g) || []).length) erreurs.push(`${f} : script de la page illisible par le contrôle`);
   for (const m of blocs) { try { new Function(m[1]); } catch (e) { erreurs.push(`${f} : JavaScript invalide après corrections (${e.message}) — correction appliquée deux fois ?`); } }
@@ -2396,14 +2490,14 @@ if (!ESSAI) {
 }
 
 // Une page sans blueprint.js (retiré par une optimisation) ne doit pas utiliser ses effets.
-for (const f of PAGES) {
+for (const f of PAGES.map(servi)) {
   const t = fs.readFileSync(path.join(PUBLIC, f), "utf8");
   if (!t.includes("blueprint.js") && /data-blueprint|data-parallax|class="[^"]*\bbp-img\b/.test(t))
     erreurs.push(`${f} utilise blueprint.js (data-blueprint, data-parallax ou bp-img) mais ne le charge plus : retirer l'optimisation « blueprint »`);
 }
 
 // apercuPaye doit valoir "none" par défaut (sinon un faux numéro s'affiche).
-for (const f of ["Video Feedback.dc.html", "index.html", ...(ESSAI ? Object.keys(VARIANTES_ESSAI) : [])]) {
+for (const f of [PAGE_VF, "index.html", ...(ESSAI ? Object.keys(VARIANTES_ESSAI) : [])]) {
   const t = fs.readFileSync(path.join(PUBLIC, f), "utf8");
   const m = t.match(/apercuPaye&quot;:\{[^}]*?&quot;default&quot;:&quot;([^&]*)&quot;/);
   if (!m) erreurs.push(`${f} : prop apercuPaye introuvable`);
