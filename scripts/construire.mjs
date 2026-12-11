@@ -311,15 +311,24 @@ const DETAILS = '<button type="button" class="vfp-details" onClick="{{ voirDetai
 // dans cloudflare/api-worker.js), renseigner LIENS_PRIX_NORMAUX, puis republier : la page affichera alors les prix normaux seuls.
 // Avant debut, l'affichage d'origine. La page bascule d'elle-même (horloge du visiteur) ; le prix payé est fixé par le Worker API,
 // aux mêmes dates. Les prix de l'offre sont ceux de toutes les promos de Loan (CLAUDE.md, « Promotions »). Réduction arrondie à l'inférieur, pour ne jamais annoncer plus que la vraie : −50 %, −48 %, −49 %.
-const OFFRE = { debut: "2026-10-29T00:00:00+01:00", fin: null }; // fin : null = pas de fin
+// FIN DE L'OFFRE (Loan, 07/12/2026 : « fin de la promo, fin de l'offre de lancement ») : prix normaux partout (page, paiement, CGV).
+// Une offre déjà finie au moment de la construction n'est plus soumise à l'horloge du visiteur (PHASE = "apres" écrit en dur) :
+// une horloge en retard ne fait plus revoir l'offre. Prochaine promo : nouvelles dates ici et dans cloudflare/api-worker.js.
+const OFFRE = { debut: "2026-10-29T00:00:00+01:00", fin: "2026-12-07T00:00:00+01:00" }; // fin : null = pas de fin
+const OFFRE_FINIE = !!OFFRE.fin && Date.parse(OFFRE.fin) <= Date.now();
 const TARIFS = { single: [49, 99], pack: [129, 249], prog: [499, 990] }; // [offre de lancement, prix normal], en euros
-// Liens de paiement de secours aux prix normaux (utilisés après la fin de l'offre) : à créer chez Stripe, puis à renseigner ici.
-const LIENS_PRIX_NORMAUX = {};
-if (OFFRE.fin && Object.keys(LIENS_PRIX_NORMAUX).length < 3) console.warn("Attention : liens de paiement de secours aux prix normaux (LIENS_PRIX_NORMAUX) pas encore renseignés : après la fin de l'offre, le secours ouvrirait les liens aux anciens prix.");
+// Liens de paiement de secours aux prix normaux (utilisés après la fin de l'offre) : créés chez Stripe le 07/12 (accord de Loan).
+const LIENS_PRIX_NORMAUX = { // plink_1Uk44TEAanq7mbbHnoFg2Kae, plink_1Uk44vEAanq7mbbH53XW3n2T, plink_1Uk485EAanq7mbbHJY9qiiKL (07/12)
+  single: "https://buy.stripe.com/fZufZhfcRd6p2r9dUr4ko04", pack: "https://buy.stripe.com/bJe5kD5Ch8Q97Lt8A74ko05", prog: "https://buy.stripe.com/28E7sLggVfex3vddUr4ko06" };
+if (OFFRE.fin && Object.keys(LIENS_PRIX_NORMAUX).length < 3) {
+  const msg = "liens de paiement de secours aux prix normaux (LIENS_PRIX_NORMAUX) pas encore renseignés : après la fin de l'offre, le secours ouvrirait les anciens liens (désactivés chez Stripe).";
+  if (ESSAI) console.warn("Attention : " + msg); else throw new Error("Construction arrêtée : " + msg);
+}
 const OFFRE_JS = `/* Correction du 29/10 (scripts/construire.mjs) : nouveaux prix et offre de lancement, dès le 29 octobre 2026. */
 const OFFRE = { debut: Date.parse("${OFFRE.debut}"), fin: ${OFFRE.fin ? `Date.parse("${OFFRE.fin}")` : "Infinity"} };
 const TARIFS = ${JSON.stringify(TARIFS)}; /* [offre de lancement, prix normal] */
-const PHASE = Date.now() < OFFRE.debut ? "avant" : Date.now() < OFFRE.fin ? "offre" : "apres";
+${OFFRE_FINIE ? 'const PHASE = "apres"; /* 07/12 : offre de lancement terminée (Loan) : prix normaux, quelle que soit l\'horloge du visiteur. */'
+  : 'const PHASE = Date.now() < OFFRE.debut ? "avant" : Date.now() < OFFRE.fin ? "offre" : "apres";'}
 const EUROS = (n) => n + "\\u00A0\\u20AC";
 const REMISE = (k) => "\\u2212" + Math.floor((1 - TARIFS[k][0] / TARIFS[k][1]) * 100) + (document.documentElement.lang === "fr" ? "\\u00A0%" : "%");
 for (const k in TARIFS) FORMULES[k].prix = EUROS(TARIFS[k][PHASE === "apres" ? 1 : 0]);
@@ -1139,6 +1148,7 @@ ${ICONE_CSS}
    rectangles dessous, dans la carte ouverte. */
 @media (max-width: 999px) {
   .vfk .vfk-c:not([data-grand]) .vf-carte__tete::after { position: absolute; top: 18px; right: 18px; margin: 0; }
+  ${MINI} .vf-prix { flex-basis: 100%; } /* 07/12 (fin de l'offre) : prix toujours sous le nom ; seul, il remontait à droite du nom, sous le « + » */
   ${MINI} .vf-details { display: none; }
   ${MINI} .vf-agir { padding-top: 14px; }
   .vfk-c:not([data-grand]) > .vf-bento { display: none; }
@@ -1643,6 +1653,21 @@ const CGV_02 = [
   ["<li>Je peux mettre fin au programme à la fin d’une période", "<li>Je peux mettre fin au Suivi Performance à la fin d’une période"],
   ["<span>Version du 30 octobre 2026</span>", "<span>Version du 2 novembre 2026</span>"],
 ];
+// CGV du 07/12 (Loan : « fin de la promo, fin de l'offre de lancement… vérifie dans les CGV ») : article 05 sans l'offre de
+// lancement (prix normaux seuls) ; rétractation du Pack : un tiers du prix payé = 83 € (plus de « 43 € pendant l'offre »).
+// Aucun abonnement ni achat client pendant l'offre (vérifié chez Stripe le 07/12) : pas de clause de transition.
+const CGV_0712 = [
+  // Anglais.
+  ["\n<li>Launch offer, for any order placed while it is shown on the Video Feedback page: Technical Analysis: 49&nbsp;€ · Progression Pack: 129&nbsp;€ · The Way of Performance: 499&nbsp;€ per 3-month period. A subscription taken out during the offer stays at 499&nbsp;€ per period until you cancel it.</li>", ""],
+  ["a third of the price paid per feedback round received for the pack (43&nbsp;€ during the launch offer, 83&nbsp;€ at the regular price);",
+    "a third of the price paid per feedback round received for the pack (83&nbsp;€);"],
+  ["<span>Version of 2 November 2026</span>", "<span>Version of 7 December 2026</span>"],
+  // Français.
+  ["\n<li>Offre de lancement, pour toute commande passée tant qu’elle est affichée sur la page Video Feedback : Analyse Technique : 49&nbsp;€ · Pack Évolution : 129&nbsp;€ · Suivi Performance : 499&nbsp;€ par période de 3 mois. Un abonnement souscrit pendant l’offre reste à 499&nbsp;€ par période jusqu’à sa résiliation.</li>", ""],
+  ["un tiers du prix payé par retour reçu pour le pack (43&nbsp;€ pendant l’offre de lancement, 83&nbsp;€ au prix normal) ;",
+    "un tiers du prix payé par retour reçu pour le pack (83&nbsp;€) ;"],
+  ["<span>Version du 2 novembre 2026</span>", "<span>Version du 7 décembre 2026</span>"],
+];
 
 // --- Retour de Loan des 03 et 04/11 : textes du projecteur et de l'étude --------------------------------------------
 // Français validé le 03/11, anglais le 04/11 (textes : scripts/traduction-fr.mjs, PHRASE_EN, TITRES_ETUDE, ETUDE_EN).
@@ -1767,8 +1792,7 @@ const NOM_10_12 = [
   [["CGV.dc.html"], `<p>${ANCIEN} is a remote analysis`, `<p>${NOM.en} is a remote analysis`],
   [["CGV.dc.html"], `<a href="${ANCIEN}.dc.html#formules">${ANCIEN} page</a>`, `<a href="${PAGE_VF}#formules">${NOM.en} page</a>`],
   [["CGV.dc.html"], `Choose a package on the ${ANCIEN} page`, `Choose a package on the ${NOM.en} page`],
-  [["CGV.dc.html"], `shown on the ${ANCIEN} page:`, `shown on the ${NOM.en} page:`],
-  [["CGV.dc.html"], "<span>Version of 2 November 2026</span>", "<span>Version of 10 December 2026</span>"],
+  [["CGV.dc.html"], "<span>Version of 7 December 2026</span>", "<span>Version of 10 December 2026</span>"], // après CGV_0712
   // CGV, français.
   [["CGV.dc.html"], `style="margin-bottom:16px">${ANCIEN}</div>\n<h1 class="lg-h1">Conditions générales de vente</h1>`, `style="margin-bottom:16px">${NOM.fr}</div>\n<h1 class="lg-h1">Conditions générales de vente</h1>`],
   [["CGV.dc.html"], `à tout achat ${ANCIEN} sur`, `à tout achat ${NOM.fr} sur`],
@@ -1776,8 +1800,7 @@ const NOM_10_12 = [
   [["CGV.dc.html"], `<p>${ANCIEN} est une analyse`, `<p>La ${NOM.fr} est une analyse`],
   [["CGV.dc.html"], `<a href="${ANCIEN}.dc.html#formules">page ${ANCIEN}</a>`, `<a href="${PAGE_VF}?lang=fr#formules">page ${NOM.fr}</a>`],
   [["CGV.dc.html"], `sur la page ${ANCIEN} et payez`, `sur la page ${NOM.fr} et payez`],
-  [["CGV.dc.html"], `affichée sur la page ${ANCIEN} :`, `affichée sur la page ${NOM.fr} :`],
-  [["CGV.dc.html"], "<span>Version du 2 novembre 2026</span>", "<span>Version du 10 décembre 2026</span>"],
+  [["CGV.dc.html"], "<span>Version du 7 décembre 2026</span>", "<span>Version du 10 décembre 2026</span>"], // après CGV_0712
   // Confidentialité et mentions légales.
   [["Privacy.dc.html"], `or buy a ${ANCIEN} package,`, `or buy a ${NOM.en} package,`],
   [["Privacy.dc.html"], `achetez une formule ${ANCIEN},`, `achetez une formule ${NOM.fr},`],
@@ -2242,6 +2265,7 @@ const CORRECTIONS = [
     avant: "const PLACES = { pack: 6, prog: 2 };", apres: "const PLACES = { pack: 6, prog: 3 }; /* Correction du 30/10 : 3 places (cloudflare/api-worker.js) */" },
   ...CGV_30.map(([avant, apres, n = 1]) => ({ quoi: `CGV du 30/10 : ${apres.replace(/<[^>]+>/g, "").slice(0, 70)}…`, fichiers: ["CGV.dc.html"], n, avant, apres })),
   ...CGV_02.map(([avant, apres, n = 1]) => ({ quoi: `CGV du 02/11 : ${apres.replace(/<[^>]+>/g, "").slice(0, 70)}…`, fichiers: ["CGV.dc.html"], n, avant, apres })),
+  ...CGV_0712.map(([avant, apres, n = 1]) => ({ quoi: `CGV du 07/12 (fin de l'offre) : ${(apres || "retrait : " + avant).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").slice(0, 70)}…`, fichiers: ["CGV.dc.html"], n, avant, apres })),
   // Retour de Loan des 03 et 04/11 (constantes plus haut : SURTITRE_JS, VF_CSS_0411 ; textes : scripts/traduction-fr.mjs).
   { quoi: "Projecteur : « Your taolu, » (04/11)", fichiers: VF, n: 1,
     avant: '<span class="vfp-h1-p">Your</span>routine,</span>', apres: '<span class="vfp-h1-p">Your</span>taolu,</span>' },
@@ -2258,7 +2282,7 @@ const CORRECTIONS = [
     avant: '<p class="vfa-p">Barely a second in real time. Slowed to a quarter, it is read frame by frame, point by point.</p>', apres: `<p class="vfa-p">${ETUDE_EN.texte}</p>` },
   { quoi: "Styles des 03 et 04/11 : phrase du projecteur, surtitre de l'étude, étude sur mobile", fichiers: VF, n: 1,
     avant: SOMMAIRE_STYLE_FIN, apres: VF_CSS_0411 + SOMMAIRE_STYLE_FIN },
-  // Nouveau nom (10/12) : en dernier, après les corrections qui écrivaient encore « Video Feedback » (offre de lancement des CGV).
+  // Nouveau nom (10/12) : en dernier, après toutes les autres corrections (dont la version des CGV du 07/12, CGV_0712).
   ...NOM_10_12.map(([fichiers, avant, apres, n = 1]) => ({ quoi: `Nom « ${NOM.en} » : ${apres.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 60)} (10/12)`, fichiers, n, avant, apres })),
   { quoi: "Grand titre : « Consultation » seul sur téléphone si trop grand, styles (10/12)", fichiers: VF, n: 1, avant: SOMMAIRE_STYLE_FIN, apres: NOM_COURT_CSS + SOMMAIRE_STYLE_FIN },
   { quoi: "Grand titre : « Consultation » seul sur téléphone si trop grand, script (10/12)", fichiers: VF, n: 1, avant: NOM_COURT_AVANT, apres: NOM_COURT_APRES },
