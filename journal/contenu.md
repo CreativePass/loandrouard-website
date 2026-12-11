@@ -10,11 +10,12 @@ Décisions de Loan à respecter (détail dans `CLAUDE.md` et `MISE-EN-LIGNE.md`)
 ## Historique
 (Ajouter ici chaque changement de texte ou de contenu, le plus récent en haut.)
 
-### 10/12 — « Video Feedback » devient « Wushu Consultation » / « Consultation Wushu » (⏳ essai de Loan)
+### 10/12 — « Video Feedback » devient « Wushu Consultation » / « Consultation Wushu » (✅, en ligne le 11/12, `7c5623c6`)
 - Demande : faire disparaître le nom partout (CGV, onglet…). « Coaching » proposé, écarté par Loan (« ce n'est pas du coaching »).
 - Fait ✅ : en-tête et menu (nom entier), onglet, grand titre, CGV (version du 10/12), Privacy, Legal, dessin de l'étude, adresse (`Wushu Consultation.dc.html`, ancienne adresse → 301). Contrôle de construction : plus aucun « Video Feedback » servi. Stripe : rien à changer.
 - Grand titre sur téléphone ✅ : « Consultation » seul si le nom entier touche Loan (anglais sur iPhone ; français tient en entier sauf petit écran).
 - Essayé ❌ : garder la règle de réduction d'origine seule → « CONSULTATION » passait sur le pied de Loan (iPhone 390 × 664). Borne au bord droit ajoutée par précaution (sur une seule ligne, la règle d'origine ne regarde pas le bord de l'écran).
+- Piège : la mise en ligne du 07/12 (fin de l'offre) n'était pas dans `main` → fusionnée avant de publier, sinon retour des prix promo. Toujours comparer `npx wrangler deployments list` à la dernière mise en ligne notée.
 - Fichiers : `scripts/construire.mjs` (`NOM_10_12`, `NOM_COURT_*`, `SERVI`), `scripts/traduction-fr.mjs` (`NOM`, `PAGE_VF`, `TITRE_NOM`), `worker/site.js`, `scripts/verifier.mjs`.
 
 ### 07/12 — fin de l'offre de lancement, prix normaux partout (✅, en ligne)
