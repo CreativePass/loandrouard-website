@@ -10,7 +10,7 @@ Décisions de Loan à respecter (détail dans `CLAUDE.md` et `MISE-EN-LIGNE.md`)
 ## Historique
 (Ajouter ici chaque changement de texte ou de contenu, le plus récent en haut.)
 
-### 29/12 — 武必行 (Wu Bi Xing) retiré de « Powered by » / « Avec le soutien de » (⏳, pas encore en ligne)
+### 29/12 — 武必行 (Wu Bi Xing) retiré de « Powered by » / « Avec le soutien de » (✅, en ligne le 29/12, `cde09f27`)
 - Demande : collaboration terminée (octobre 2026). Une seule mention sur le site : le pied de page commun à toutes les pages.
 - Fait ✅ : Wushu Performance reste seul et centré, un seul faisceau droit vers le nom (recalculé tout seul d'après la liste) ; hauteur du bloc inchangée. La construction s'arrête si 武必行 revient (nouvelle page Home ou Press comprise).
 - Fichiers : `scripts/construire.mjs` (deux corrections « Powered by » et un contrôle). `Sponsors.dc.html` (export figé) inchangé.
