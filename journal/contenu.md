@@ -10,6 +10,11 @@ Décisions de Loan à respecter (détail dans `CLAUDE.md` et `MISE-EN-LIGNE.md`)
 ## Historique
 (Ajouter ici chaque changement de texte ou de contenu, le plus récent en haut.)
 
+### 29/12 — 武必行 (Wu Bi Xing) retiré de « Powered by » / « Avec le soutien de » (⏳, pas encore en ligne)
+- Demande : collaboration terminée (octobre 2026). Une seule mention sur le site : le pied de page commun à toutes les pages.
+- Fait ✅ : Wushu Performance reste seul et centré, un seul faisceau droit vers le nom (recalculé tout seul d'après la liste) ; hauteur du bloc inchangée. La construction s'arrête si 武必行 revient (nouvelle page Home ou Press comprise).
+- Fichiers : `scripts/construire.mjs` (deux corrections « Powered by » et un contrôle). `Sponsors.dc.html` (export figé) inchangé.
+
 ### 10/12 — « Video Feedback » devient « Wushu Consultation » / « Consultation Wushu » (✅, en ligne le 11/12, `7c5623c6`)
 - Demande : faire disparaître le nom partout (CGV, onglet…). « Coaching » proposé, écarté par Loan (« ce n'est pas du coaching »).
 - Fait ✅ : en-tête et menu (nom entier), onglet, grand titre, CGV (version du 10/12), Privacy, Legal, dessin de l'étude, adresse (`Wushu Consultation.dc.html`, ancienne adresse → 301). Contrôle de construction : plus aucun « Video Feedback » servi. Stripe : rien à changer.

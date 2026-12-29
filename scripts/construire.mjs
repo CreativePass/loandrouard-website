@@ -2129,6 +2129,11 @@ const CORRECTIONS = [
   ...LEGALES.map((f) => ({ quoi: "Pages légales : ruban Coming soon et en-tête plus lisible (27/10)", fichiers: [f], n: 1,
     avant: "</style>\n</helmet>",
     apres: BIENTOT_CSS(".lg-entete > nav:not(.ld-langues)") + ENTETE_GRAND_CSS(".lg-entete", ".lg-entete > nav:not(.ld-langues)") + "</style>\n</helmet>" })),
+  // 29/12 : collaboration avec 武必行 (Wu Bi Xing) terminée ; Wushu Performance reste seul, le dessin se recalcule sur la liste.
+  { quoi: "Powered by : 武必行 retiré (29/12)", fichiers: ["Sponsors.dc.html"], n: 1,
+    avant: '  { id: "wubixing", hanzi: "武必行", nom: "Wu Bi Xing", legende: "Wu Bi Xing", logo: null, url: null },\n', apres: "" },
+  { quoi: "Powered by : une seule place réservée pendant le chargement (29/12)", fichiers: ["Sponsors.dc.html"], n: 1,
+    avant: '<sc-for list="{{ sponsors }}" as="s" hint-placeholder-count="2">', apres: '<sc-for list="{{ sponsors }}" as="s" hint-placeholder-count="1">' },
   { quoi: "Pied de page : réseaux sociaux un peu plus grands (27/10)", fichiers: ["Sponsors.dc.html"], n: 1,
     avant: "</style>\n</helmet>",
     apres: "/* Correction du 27/10 (scripts/construire.mjs) : réseaux sociaux un peu plus grands, à la mesure de l'écran. */\n" +
@@ -2471,6 +2476,8 @@ for (const f of textes) {
     avert.push(`${nom} référence un fichier non publié (press-hd, image-slot, zip-photos ou uploads)`);
   // Nouveau nom (10/12) : « Video Feedback » ne doit plus apparaître nulle part sur le site (texte, adresse, commentaire).
   if (/video(\s|%20|-|_)?feedback/i.test(t) || nom === "Video Feedback.dc.html") erreurs.push(`${nom} contient encore l'ancien nom « Video Feedback »`);
+  // Ancien sponsor (29/12) : plus aucune mention sur le site, y compris dans une nouvelle page (Home, Press).
+  if (/武必行|wu[\s_-]?bi[\s_-]?xing/i.test(t)) erreurs.push(`${nom} mentionne encore l'ancien sponsor 武必行 (Wu Bi Xing)`);
   if (/\.html$/.test(f)) {
     if (t.includes("loandrouard@gmail.com")) erreurs.push(`${nom} contient l'adresse provisoire loandrouard@gmail.com`);
     if (t.includes("À COMPLÉTER")) erreurs.push(`${nom} contient encore « À COMPLÉTER »`);
